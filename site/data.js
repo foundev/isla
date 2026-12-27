@@ -1,4 +1,4 @@
-// Isla Mamey: content tables
+// Isla Bochinche: content tables
 const GOODS={
  maize:{n:'Maize',p:13,food:1,c:'#f3c33c'},banana:{n:'Bananas',p:24,food:1,c:'#ffe14d'},fish:{n:'Fish',p:20,food:1,c:'#9fd3e0'},
  sugar:{n:'Sugar cane',p:36,c:'#c7e08a'},tobacco:{n:'Tobacco',p:50,c:'#a8763c'},coffee:{n:'Coffee',p:56,c:'#8a4b2c'},
@@ -30,7 +30,7 @@ const BLD={
  bungalow:{name:'Beach cabins',n:2,cat:'fun',cost:1300,jobs:2,wage:9,up:5,rooms:4,rate:15,coast:1,beauty:2,d:'Thatched cabins that must stand by the sea. Four guests who pay well.'},
  police:{name:'Police post',n:2,cat:'state',cost:1300,jobs:3,wage:12,up:6,sec:1,d:'Brings crime down. Liberty dips a little too.'},
  garrison:{name:'Garrison',n:3,cat:'state',cost:2800,jobs:6,wage:12,up:14,sec:1.6,d:'Soldiers who will hold the road when rebels come down it. Pay them properly.'},
- radio:{name:'Radio station',n:2,cat:'state',cost:2600,jobs:2,wage:18,edu:1,up:12,d:'Radio Mamey. Everyone listens, and everyone thinks slightly better of you.'},
+ radio:{name:'Radio station',n:2,cat:'state',cost:2600,jobs:2,wage:18,edu:1,up:12,d:'Radio Bochinche. Everyone listens, and everyone thinks slightly better of you.'},
  plaza:{name:'Fountain square',n:2,cat:'pretty',cost:700,up:2,beauty:16,svc:'fun',cap:4,q:40,free:1,d:'Benches, flowers and falling water. Free to all.'},
  garden:{name:'Flower garden',n:1,cat:'pretty',cost:80,up:.5,beauty:7,d:'Hibiscus, mostly.'},
  statue:{name:'Statue',n:1,cat:'pretty',cost:450,beauty:9,d:'A bronze of you, somewhat taller than you.'}};

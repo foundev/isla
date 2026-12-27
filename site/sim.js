@@ -1,4 +1,4 @@
-// Isla Mamey: simulation. World is N x N tiles; H holds corner heights. 1 month = MO seconds.
+// Isla Bochinche: simulation. World is N x N tiles; H holds corner heights. 1 month = MO seconds.
 const N=56,MO=12,NN=N*N,HZ=39;let G=null,MUTE=false;
 const idx=(x,y)=>y*N+x,inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N,cl=(v,a,b)=>v<a?a:v>b?b:v,ch=(x,y)=>y*(N+1)+x;
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}

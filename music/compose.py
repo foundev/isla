@@ -1,4 +1,4 @@
-"""Original tunes for Isla Mamey. Everything here is composed from scratch: chord cycles, montunos and melodies."""
+"""Original tunes for Isla Bochinche. Everything here is composed from scratch: chord cycles, montunos and melodies."""
 import mido,random,subprocess,os
 TPB=480;E=TPB//2;SX=TPB//4
 PROG={'bass':(0,32),'gtr':(1,24),'pno':(2,0),'tpt':(3,56),'flt':(4,73),'mut':(5,59),'str':(6,48),'vib':(7,11),'mar':(8,12)}

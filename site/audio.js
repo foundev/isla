@@ -1,7 +1,8 @@
-// Isla Mamey: music (original recordings beside the page) and small synthesized effects
+// Isla Bochinche: music (original recordings beside the page) and small synthesized effects
 const TRACKS=[['music/1_son_del_muelle.mp3','Son del Muelle','Son montuno'],['music/4_guajira_del_monte.mp3','Guajira del Monte','Guajira'],['music/3_cha_del_cartero.mp3','Cha del Cartero','Cha-cha-chá'],['music/2_bolero_de_la_siesta.mp3','Bolero de la Siesta','Bolero'],['music/5_lluvia_en_el_malecon.mp3','Lluvia en el Malecón','Bossa']];
 const music={i:0,vol:.6,sfx:.6,on:true,el:new Audio,want:false,list:TRACKS};let AC=null;
 try{const s=JSON.parse(localStorage.getItem('mamey.sound')||'{}');for(const k of['vol','sfx','on'])if(k in s)music[k]=s[k]}catch(e){}
+// The mamey.* storage keys keep the game's first name so that older saves still load
 const saveSound=()=>{try{localStorage.setItem('mamey.sound',JSON.stringify({vol:music.vol,sfx:music.sfx,on:music.on}))}catch(e){}};
 function playTrack(i){music.i=(i+TRACKS.length)%TRACKS.length;music.el.src=TRACKS[music.i][0];music.el.volume=music.vol;if(music.on)music.el.play().catch(()=>{});music.want=true}
 music.el.preload='auto';music.el.onended=()=>{setTimeout(()=>{playTrack(music.i+1);if(typeof musicPanel=='function')musicPanel(1)},1200)};

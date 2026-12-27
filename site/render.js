@@ -1,4 +1,4 @@
-// Isla Mamey: drawing. World pixels: sx=(x-y)*32, sy=(x+y)*16-h*HZ. The sprite sheet is drawn at half size.
+// Isla Bochinche: drawing. World pixels: sx=(x-y)*32, sy=(x+y)*16-h*HZ. The sprite sheet is drawn at half size.
 const cv=document.getElementById('view'),cx=cv.getContext('2d');let DPR=1,VW=1,VH=1;const cam={x:0,y:N*16,z:1,vx:0,vy:0,follow:0};
 const sheet=new Image;let alphaMap=null;const wx=(x,y)=>(x-y)*32,wy=(x,y,h=0)=>(x+y)*16-h*HZ,h0=(x,y)=>Math.max(0,hAt(x,y));
 const ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};

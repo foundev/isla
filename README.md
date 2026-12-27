@@ -1,8 +1,8 @@
-# Isla Mamey
+# Isla Bochinche
 
 An island-republic management game for the browser, on phone and desktop. It is 1952, you have forty people, two farms and a harbour, and an election is coming.
 
-Isla Mamey is an original game in the spirit of the isometric city builders of the early 2000s. The island, characters, writing, sprites, music and sounds were all made for it.
+Isla Bochinche is an original game in the spirit of the isometric city builders of the early 2000s. The island, characters, writing, sprites, music and sounds were all made for it.
 
 ## Play
 
