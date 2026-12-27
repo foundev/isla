@@ -22,6 +22,10 @@ Then open http://localhost:8000. The game saves in the browser every other month
 | Speed | Space pauses, 1 to 3 | Buttons at the top |
 | Roads | Drag | One finger draws, two move |
 
+## Deploy
+
+`.github/workflows/pages.yml` publishes `site/` to GitHub Pages on every push to `main` that changes the game. Switch it on once under Settings, Pages, Source: **GitHub Actions**.
+
 ## Layout
 
 | Path | What it holds |
