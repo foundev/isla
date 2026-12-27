@@ -18,7 +18,7 @@ for p in P:
     for d in range(4):
         for f in range(4):
             n='p_%s_%d_%d'%(p,d,f);im,ax,ay=load(n,34);items.append((n,im,ax,ay))
-for w,c in(('ham',3),('saw',2)):
+for w,c in(('ham',3),('saw',2),('axe_farmer',3),('axe_woman2',3),('hoe_farmer',3),('hoe_woman2',3)):
     for d in range(4):
         for f in range(c):
             n='work_%s_%d_%d'%(w,d,f);im,ax,ay=load(n,34);items.append((n,im,ax,ay))

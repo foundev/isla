@@ -89,7 +89,7 @@ function tasks(){const e=$('tasks');if(G.tut){e.classList.add('hide');return}con
 // ---- title
 function preview(){MUTE=true;newGame({seed:set.seed,scn:set.scn,trait:set.trait,name:set.name});MUTE=false;initGround();statDirty=1;parts.length=0;taskKey='';cam.z=mobile()?.62:.95}
 function titleView(dt){const h=G.home,d=G.dockpos,q=rt*.05,x=(h.x*.55+d.x*.45)+Math.cos(q)*2.4,y=(h.y*.55+d.y*.45)+Math.sin(q)*2.4;cam.x=wx(x,y)-(mobile()?0:Math.min(VW*.2,250)/cam.z);cam.y=wy(x,y)+(mobile()?VH*.33/cam.z:0)}
-function toTitle(){playing=false;stopMode();closePanel();modalQ=[];$('modal').classList.add('hide');$('hud').classList.add('hide');$('title').classList.remove('hide');$('toasts').innerHTML='';preview();setup()}
+function toTitle(){playing=false;falls.length=ringing.length=0;stopMode();closePanel();modalQ=[];$('modal').classList.add('hide');$('hud').classList.add('hide');$('title').classList.remove('hide');$('toasts').innerHTML='';preview();setup()}
 function setup(){let sv=null;try{sv=localStorage.getItem('mamey.save')}catch(e){}const e=$('setup');$('load').classList.add('hide');e.classList.remove('hide');const P=(L,c,k)=>`<div class="pick">${L.map(s=>`<button data-${k}="${s.k}" class="${s.k==c?'on':''}"><b>${s.n}</b>${s.d}</button>`).join('')}</div>`;
  e.innerHTML=`${sv?'<div class="acts" style="margin:0 0 4px"><button class="btn go" id="tC">Continue your game</button></div>':''}<label for="gn">Your name, Governor</label><input id="gn" maxlength="24" autocomplete="off" placeholder="Governor of Isla Mamey" value="${esc(set.name)}"><div class="lb">What do you want from office?</div>${P(SCN,set.scn,'s')}<div class="lb">Before politics</div>${P(TRAITS,set.trait,'t')}<div class="acts last"><button class="btn ${sv?'':'go'}" id="tG">Take office</button><button class="btn" id="tI">Another island</button></div>`;
  $('gn').oninput=v=>set.name=v.target.value;e.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{set.scn=b.dataset.s;setup()});e.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{set.trait=b.dataset.t;setup()});$('tI').onclick=()=>{set.seed=1+Math.random()*99999|0;preview()};$('tG').onclick=()=>{MUTE=true;newGame({...set,name:set.name.trim()||'Governor'});MUTE=false;initGround();begin(1)};if(sv)$('tC').onclick=()=>{try{restore(sv);initGround();begin()}catch(x){try{localStorage.removeItem('mamey.save')}catch(e){}setup()}}}
@@ -100,6 +100,7 @@ let uiT=0,mapT=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;if(!G)return;
  if(!playing){titleView(dt);let k=dt*.3;while(k>0){step(Math.min(.05,k));k-=.05}}
  else{const stop=!$('modal').classList.contains('hide')||(mode&&mode.k&&mobile());let left=stop?0:dt*SP_[speed];while(left>1e-4&&$('modal').classList.contains('hide')){const s=Math.min(.1,left);step(s);left-=s}
+  if(!stop)ambience(dt);
   if(G.rainFor>0){G.rainFor-=dt;G.rain=Math.min(1,(G.rain||0)+dt)}else G.rain=Math.max(0,(G.rain||0)-dt);
   if(!drag&&!pinch){cam.x+=cam.vx;cam.y+=cam.vy;const f=Math.pow(.02,dt);cam.vx*=f;cam.vy*=f;if(Math.abs(cam.vx)+Math.abs(cam.vy)<.05)cam.vx=cam.vy=0}
   const v=620*dt/cam.z;if(keys.arrowleft||keys.a)cam.x-=v;if(keys.arrowright||keys.d)cam.x+=v;if(keys.arrowup||keys.w)cam.y-=v;if(keys.arrowdown||keys.s)cam.y+=v;

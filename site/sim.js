@@ -5,7 +5,7 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 const R=Math.random,pick=a=>a[R()*a.length|0];
 function noise2(seed){const r=rng(seed),P=new Float32Array(4096);for(let i=0;i<4096;i++)P[i]=r();const at=(x,y)=>P[(x&63)+(y&63)*64];
  return(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return(at(a,b)*(1-u)+at(a+1,b)*u)*(1-v)+(at(a,b+1)*(1-u)+at(a+1,b+1)*u)*v}}
-const hooks={say(){},ask(){},over(){},terrain(){},sfx(){},static(){}};
+const hooks={say(){},ask(){},over(){},terrain(){},fell(){},sfx(){},static(){}};
 function say(t,kind='',at=null){G.log.unshift({t,k:kind,m:G.month,at});G.log.length=Math.min(G.log.length,40);if(!MUTE)hooks.say(t,kind,at)}
 const fac=(k,v)=>{const f=G.fac.find(f=>f.k==k);f.bonus=cl(f.bonus+v,-40,40)},mood=v=>{G.mood=cl(G.mood+v,-25,25)},need=(k,v)=>{for(const p of G.P)p.nd[k]=cl(p.nd[k]+v,0,100)};
 const addStock=(b,g,q)=>{b.stock[g]=(b.stock[g]||0)+q};
@@ -151,7 +151,7 @@ function finishAct(p){const b=p.in?B(p.in):p.tg?B(p.tg):null,a=p.act,n=p.nd;
  case'school':p.sch+=(G.trait=='teacher'?.2:.13);n.fun=Math.min(100,n.fun+6);break;
  case'tend':{const j=p.job&&B(p.job);if(j&&j.k=='farm'&&j.fl.length){const i=idx(p.x|0,p.y|0);if(j.fl.includes(i)){let g=j.gr[i]||0;if(g>=1){const q=5.6*(.35+.85*soil(j.crop,i%N,i/N|0))*(G.trait=='farmer'?1.25:1)*(G.drought?.55:1)*(j.crop=='maize'?1.3:1);addStock(j,j.crop,q);j.made+=q;g=0}else g=Math.min(1,g+.36);j.gr[i]=g}
    if(--p.left>0&&n.food>25&&n.rest>18&&fieldGo(p,j))return}break}
- case'chop':{const i=idx(p.x|0,p.y|0),j=p.job&&B(p.job);if(j&&G.tree[i]){G.tree[i]=0;G.cut++;addStock(j,'logs',3.2);j.made+=3.2;hooks.static();if(!go(p,j,'stroll'))free(p);return}break}
+ case'chop':{const i=idx(p.x|0,p.y|0),j=p.job&&B(p.job);if(j&&G.tree[i]){hooks.fell(i,G.tree[i],p.d);G.tree[i]=0;G.cut++;addStock(j,'logs',3.2);j.made+=3.2;hooks.static();if(!go(p,j,'stroll'))free(p);return}break}
  case'build':{const s=p.tg&&B(p.tg);if(s)s.crew=Math.max(0,(s.crew||1)-1);break}}
  free(p)}
 function shack(p){for(let t=0;t<30;t++){const a=p.job&&B(p.job)||G.B[1],x=(a.x+R()*14-6)|0,y=(a.y+R()*14-6)|0;if(!inb(x,y)||G.field[idx(x,y)]||x<2||y<2||x>N-3||y>N-3)continue;if(canPlace('shack',x,y,1).ok&&reach(x,y,1)){const b=put('shack',x,y,1);p.home=b.id;hooks.terrain(x-2,y-2,5);return}}}
