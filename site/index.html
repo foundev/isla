@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Isla Mamey</title>
+<meta name="claude:search" content="Isla Mamey is an original island-republic management game with isometric pre-rendered sprites, in the spirit of early-2000s city builders and tropical dictator sims. You govern a small Caribbean island from 1952: place farms, factories, homes and churches, set wages, issue decrees, please six factions and win elections, to a Latin soundtrack. Works with touch or mouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#0b363c;--pan:#0f444b;--up:#17565e;--line:#2b6d74;--cream:#fff3d6;--soft:#b9d3cd;--sun:#ffb52e;--coral:#ff6b4a;--leaf:#9bd65e;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#16708a;overscroll-behavior:none}
+body{font:16px/1.45 Figtree,system-ui,sans-serif;color:var(--cream);font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400}h2{font-size:23px;line-height:1.12}h3{font-size:15px;font-weight:700}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hide{display:none!important}.btn{background:var(--up);border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}.btn.go{background:var(--sun);color:#3a2300}.btn.bad{background:#7c2f25}.btn:disabled{opacity:.42;cursor:default}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" aria-label="The island"></canvas>
+<style>
+#top{position:fixed;top:calc(8px + var(--st));left:calc(8px + var(--sl));right:calc(8px + var(--sr));display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}#stats{display:flex;background:var(--ink);border-radius:12px;overflow:hidden}
+#stats button{display:flex;align-items:center;gap:7px;padding:0 13px;min-height:44px;font-weight:700;border-right:1px solid var(--line)}#stats button:last-child{border:0}#stats svg{color:var(--sun)}#stats .neg{color:#ff9c84}
+#speed{display:flex;background:var(--ink);border-radius:12px;overflow:hidden}#speed button{width:44px;height:44px;display:grid;place-items:center;color:var(--soft)}#speed button.on{background:var(--sun);color:#3a2300}
+#mapbox{position:fixed;right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));z-index:4;background:var(--ink);padding:5px;border-radius:12px;line-height:0}#map{width:212px;height:112px;border-radius:8px;cursor:pointer;touch-action:none}
+#bar{position:fixed;left:calc(8px + var(--sl));bottom:calc(8px + var(--sb));display:flex;gap:6px;z-index:6;background:var(--ink);border-radius:14px;padding:6px}
+#bar button{display:grid;justify-items:center;align-content:center;gap:2px;width:78px;height:58px;border-radius:10px;font-size:13px;font-weight:700}#bar button:hover{background:var(--up)}#bar button.on{background:var(--up);color:var(--sun)}#bar button.main{background:var(--sun);color:#3a2300}
+#toasts{position:fixed;left:calc(8px + var(--sl));top:calc(62px + var(--st));display:grid;gap:6px;z-index:4;width:min(330px,calc(100vw - 80px));justify-items:start;pointer-events:none}
+.toast{pointer-events:auto;text-align:left;background:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;animation:tin .25s}.toast.good{background:#2f6b33}.toast.bad{background:#8a3225}.toast.money{background:#7a5410}
+@keyframes tin{from{transform:translateX(-14px);opacity:0}}
+#tasks{position:fixed;right:calc(8px + var(--sr));top:calc(62px + var(--st));width:232px;background:var(--ink);border-radius:12px;padding:12px 14px;z-index:3;font-size:14px}#tasks div{display:flex;gap:8px;align-items:flex-start;padding:4px 0;line-height:1.3}#tasks i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--soft);margin-top:1px}#tasks .ok{color:var(--soft);text-decoration:line-through}#tasks .ok i{background:var(--leaf);border-color:var(--leaf)}#tasks header{display:flex;justify-content:space-between;align-items:center}#tasks header button{width:32px;height:32px;margin:-6px -8px -2px 0;display:grid;place-items:center;color:var(--soft)}
+</style>
+<div id="hud" class="hide">
+ <div id="top"><div id="stats">
+  <button id="sMoney" title="Treasury"><svg class="i"><use href="#coin"/></svg><span></span></button>
+  <button id="sPop" title="Population"><svg class="i"><use href="#ppl"/></svg><span></span></button>
+  <button id="sHap" title="Happiness"><svg class="i"><use href="#smile"/></svg><span></span></button>
+  <button id="sVote" class="wide" title="Would vote for you"><svg class="i"><use href="#vote"/></svg><span></span></button>
+  <button id="sDate" title="Date"><span></span></button></div>
+  <div id="speed" role="group" aria-label="Speed"><button data-s="0" aria-label="Pause"><svg class="i"><path d="M8 5v14M16 5v14"/></svg></button><button data-s="1" aria-label="Normal speed"><svg class="i"><path d="M8 5l10 7-10 7z"/></svg></button><button data-s="2" aria-label="Fast"><svg class="i"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button><button data-s="3" aria-label="Fastest"><svg class="i"><path d="M2 7l6 5-6 5zM9 7l6 5-6 5zM16 7l6 5-6 5z"/></svg></button></div></div>
+ <div id="toasts" aria-live="polite"></div><div id="tasks"></div>
+ <div id="mapbox"><canvas id="map" width="424" height="224" aria-label="Map of the island"></canvas></div>
+ <nav id="bar"><button id="bBuild" class="main"><svg class="i"><use href="#hammer"/></svg>Build</button><button id="bRoad"><svg class="i"><use href="#road"/></svg>Road</button><button id="bDec"><svg class="i"><use href="#scroll"/></svg>Decrees</button><button id="bAlm"><svg class="i"><use href="#book"/></svg>Almanac</button><button id="bMus"><svg class="i"><use href="#note"/></svg>Music</button><button id="bMenu"><svg class="i"><use href="#menu"/></svg>Menu</button></nav>
+</div>
+<style>
+#panel{position:fixed;right:calc(8px + var(--sr));top:calc(62px + var(--st));bottom:calc(140px + var(--sb));width:380px;background:var(--pan);border-radius:16px;z-index:8;display:flex;flex-direction:column;overflow:hidden;max-height:680px;box-shadow:0 10px 34px rgba(3,30,36,.45)}
+#panel>header{display:flex;gap:10px;align-items:center;padding:14px 8px 10px 16px;background:var(--ink)}#panel>header h2{flex:1}#panel .x{width:44px;height:44px;display:grid;place-items:center}
+#pb{overflow-y:auto;padding:14px 16px 18px;overscroll-behavior:contain;flex:1;scrollbar-width:thin;scrollbar-color:var(--line) transparent}#pb p{color:var(--soft);font-size:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 16px 12px;background:var(--ink);scrollbar-width:none}.tabs button{flex:none;min-height:40px;padding:0 13px;border-radius:20px;background:var(--up);font-size:14px;font-weight:700}.tabs button.on{background:var(--cream);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{background:var(--up);border-radius:12px;padding:8px 10px 10px;text-align:left;display:block}.card:hover{background:#1e6670}.card canvas{display:block;width:100%;height:96px}.card b{display:block;font-size:15px;line-height:1.2}.card span{font-size:14px;color:var(--sun);font-weight:700}.card.poor{opacity:.5}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.row:first-child{border:0}.row>:first-child{flex:1}.row b{font-weight:700}.sm{font-size:14px;color:var(--soft)}
+.step{display:flex;align-items:center;background:var(--ink);border-radius:10px}.step button{width:44px;height:44px;font-size:20px;font-weight:700}.step b{min-width:44px;text-align:center}
+.meter{height:9px;border-radius:5px;background:var(--ink);overflow:hidden}.meter i{display:block;height:100%;border-radius:5px;background:var(--leaf)}.mrow{display:grid;grid-template-columns:104px 1fr 30px;gap:10px;align-items:center;font-size:14px;padding:4px 0}.mrow b{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:44px;padding:0 12px;border-radius:10px;background:var(--ink);font-size:14px;font-weight:700}.chips button.on{background:var(--cream);color:var(--ink)}
+.hero{display:flex;gap:12px;align-items:center;margin-bottom:10px}.hero canvas{width:116px;height:96px;flex:none;background:#5f9147;border-radius:12px}.hero .face{width:76px;height:92px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.dec{background:var(--up);border-radius:12px;padding:11px 12px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}.dec p{grid-column:1/-1}.dec .btn{background:var(--ink)}.dec .btn.on{background:var(--leaf);color:#17330a}.dec small{color:var(--sun);font-size:13px;font-weight:700}
+.facr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}.facr:first-child{border:0}.facr canvas{width:52px;height:62px;background:var(--up);border-radius:10px}.facr h3{display:flex;justify-content:space-between}.req{color:var(--sun)!important;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--sun);height:32px}
+#place{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + var(--sb));background:var(--ink);border-radius:14px;padding:10px 12px;z-index:7;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center}#place .t{flex:1 1 130px}#place .t b{display:block}#place .t span{font-size:14px;color:var(--soft)}#place .t span.no{color:#ffa28c}#place .t span.ok{color:var(--sun);font-weight:600}#place .btn{padding:0 14px}@media(min-width:761px){#place{max-width:470px}}#place .t .ds{display:block;line-height:1.35;max-width:46ch}#place .chips{margin:0;flex:1 1 100%;justify-content:center;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}#place .chips button{flex:none}
+#modal{position:fixed;inset:0;background:rgba(5,34,40,.62);z-index:20;display:grid;place-items:center;padding:16px}#modal .box{background:var(--cream);color:#23393a;border-radius:18px;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px}#modal .hd{display:flex;gap:14px;align-items:center;margin-bottom:12px}#modal .hd canvas{width:74px;height:88px;background:#8ec7c1;border-radius:14px;flex:none}#modal h2{color:#b5371f;font-size:26px}#modal p{font-size:17px}#modal .o{display:grid;gap:8px;margin-top:18px}#modal .o .btn{background:#0f444b;color:var(--cream);text-align:left;padding:10px 16px}#modal .o .btn:hover{background:#17636c}
+</style>
+<aside id="panel" class="hide"><header><h2 id="pt"></h2><button class="x" id="px" aria-label="Close"><svg class="i"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="tabs hide" id="ptabs"></div><div id="pb"></div></aside>
+<div id="place" class="hide"></div><div id="modal" class="hide" role="dialog" aria-modal="true"></div>
+<style>
+#title{position:fixed;inset:0;z-index:15;display:flex;overflow-y:auto;background:linear-gradient(90deg,rgba(8,46,54,.93) 0,rgba(8,46,54,.86) 430px,rgba(8,46,54,0) 760px)}
+#title .in{width:min(480px,100%);padding:calc(26px + var(--st)) 28px calc(26px + var(--sb));margin:auto 0}#title h1{font-size:clamp(50px,9vw,76px);line-height:.95;color:var(--sun);text-shadow:0 4px 0 #a83a1c}#title .lead{font-size:18px;margin:12px 0 18px;max-width:38ch}
+#title label,#title .lb{display:block;font-weight:700;margin:16px 0 7px}#title input{width:100%;height:46px;border-radius:10px;border:0;padding:0 14px;font:600 16px Figtree,sans-serif;background:var(--cream);color:var(--ink);user-select:text;-webkit-user-select:text}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pick button{text-align:left;background:var(--up);border-radius:11px;padding:10px 12px;border:2px solid transparent;font-size:14px;line-height:1.3;color:var(--soft)}.pick b{display:block;color:var(--cream);font-size:15px}.pick .on{border-color:var(--sun);background:#1d6670}
+#title .last{position:sticky;bottom:calc(10px + var(--sb));background:#0b3a42;border-radius:14px;padding:8px;margin:16px -8px 0}#title .last .btn{flex:1}#title .acts .btn{min-height:50px;font-size:17px}#load{height:8px;background:var(--up);border-radius:4px;overflow:hidden;margin-top:18px}#load i{display:block;height:100%;width:4%;background:var(--sun);transition:width .3s}
+@media(max-width:760px){#title{background:linear-gradient(rgba(8,46,54,.12) 0,rgba(8,46,54,.93) 210px)}#title .in{margin:0;padding:calc(96px + var(--st)) 18px calc(24px + var(--sb));width:100%}
+ #stats button{padding:0 9px;gap:5px;font-size:14px}#stats .wide{display:none}#stats svg{width:18px;height:18px}#top{flex-wrap:wrap}#top #speed{margin-left:auto}#speed button{width:42px}
+ #mapbox{display:none}#toasts{top:calc(112px + var(--st));width:min(300px,calc(100vw - 16px))}#tasks{top:auto;bottom:calc(84px + var(--sb));right:auto;left:8px;width:auto;max-width:calc(100vw - 16px);padding:8px 12px}#tasks .ok{display:none}
+ #bar{right:calc(8px + var(--sr));justify-content:space-between;gap:2px;padding:5px}#bar button{flex:1;width:auto;height:54px}
+ #panel{left:0;right:0;width:auto;top:auto;bottom:0;height:min(62vh,560px);border-radius:18px 18px 0 0}#pb{padding-bottom:calc(20px + var(--sb))}#place{gap:8px;padding:10px;width:calc(100vw - 16px);bottom:calc(8px + var(--sb))}.pick{gap:6px}}
+@media(max-width:380px){#stats svg{display:none}}
+@media(max-height:480px) and (min-width:500px){#panel{top:calc(8px + var(--st));bottom:8px;left:auto;right:8px;height:auto;width:360px;border-radius:14px}#tasks,#mapbox{display:none}#bar button{height:46px;width:66px}#bar{right:auto}}
+</style>
+<main id="title"><div class="in"><h1>Isla Mamey</h1><p class="lead">It is 1952. One island, forty people, a stack of sugar cane and a new governor. That is you.</p><div id="load"><i></i></div><div id="setup" class="hide"></div></div></main>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-1-1-5.500-1.200-5.500 1.300S15 12 15 14.300s-4.500 2.400-6 .9M12 6v12"/></symbol><symbol id="ppl" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.700a3.500 3.500 0 010 6.600M18 14c2.300.8 3.500 3 3.500 6"/></symbol><symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1.800 3 6.200 3 8 0M9 9.500v.1M15 9.500v.1"/></symbol><symbol id="vote" viewBox="0 0 24 24"><path d="M4 12h16v8H4zM7 12V4h10v8M10 8l1.500 1.500L14.500 6.500"/></symbol><symbol id="hammer" viewBox="0 0 24 24"><path d="M13 9L4 18l2.500 2.500 9-9M11 6l4-3 6 6-3 3-2-2-2 1-3-3z"/></symbol><symbol id="road" viewBox="0 0 24 24"><path d="M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3"/></symbol><symbol id="scroll" viewBox="0 0 24 24"><path d="M6 3h11v14a3 3 0 003 3H8a2 2 0 01-2-2zM10 8h4M10 12h4M6 6H3v2h3"/></symbol><symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></symbol><symbol id="note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol></defs></svg>
+<script src="data.js"></script><script src="atlas.js"></script><script src="sim.js"></script><script src="render.js"></script><script src="audio.js"></script><script src="ui.js"></script>
+</body></html>
