@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Isla Bochinche</title>
-<meta name="claude:search" content="Isla Bochinche is an original island-republic management game with isometric pre-rendered sprites, in the spirit of early-2000s city builders and tropical dictator sims. You govern a small Caribbean island from 1952: place farms, factories, homes and churches, set wages, issue decrees, please six factions and win elections, to a Latin soundtrack. Works with touch or mouse.">
+<meta name="claude:search" content="Isla Bochinche is an original island-republic management game with isometric pre-rendered sprites, in the spirit of early-2000s city builders and tropical dictator sims. You govern a small Caribbean island from 1952: place farms, factories, power stations, homes and churches, set wages, issue decrees, please six factions and win elections, to eleven original Latin tunes. Works with touch or mouse.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Shrikhand&display=swap">
 <style>
@@ -27,6 +27,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #toasts{position:fixed;left:calc(8px + var(--sl));top:calc(62px + var(--st));display:grid;gap:6px;z-index:4;width:min(330px,calc(100vw - 80px));justify-items:start;pointer-events:none}
 .toast{pointer-events:auto;text-align:left;background:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;animation:tin .25s}.toast.good{background:#2f6b33}.toast.bad{background:#8a3225}.toast.money{background:#7a5410}
 @keyframes tin{from{transform:translateX(-14px);opacity:0}}
+#mv{position:fixed;left:50%;transform:translateX(-50%);top:calc(62px + var(--st));z-index:5;display:flex;gap:8px;align-items:center;background:var(--sun);color:#3a2300;border-radius:22px;min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}#mv svg{width:18px}
 #tasks{position:fixed;right:calc(8px + var(--sr));top:calc(62px + var(--st));width:232px;background:var(--ink);border-radius:12px;padding:12px 14px;z-index:3;font-size:14px}#tasks div{display:flex;gap:8px;align-items:flex-start;padding:4px 0;line-height:1.3}#tasks i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--soft);margin-top:1px}#tasks .ok{color:var(--soft);text-decoration:line-through}#tasks .ok i{background:var(--leaf);border-color:var(--leaf)}#tasks header{display:flex;justify-content:space-between;align-items:center}#tasks header button{width:32px;height:32px;margin:-6px -8px -2px 0;display:grid;place-items:center;color:var(--soft)}
 </style>
 <div id="hud" class="hide">
@@ -39,6 +40,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div id="speed" role="group" aria-label="Speed"><button data-s="0" aria-label="Pause"><svg class="i"><path d="M8 5v14M16 5v14"/></svg></button><button data-s="1" aria-label="Normal speed"><svg class="i"><path d="M8 5l10 7-10 7z"/></svg></button><button data-s="2" aria-label="Fast"><svg class="i"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button><button data-s="3" aria-label="Fastest"><svg class="i"><path d="M2 7l6 5-6 5zM9 7l6 5-6 5zM16 7l6 5-6 5z"/></svg></button></div></div>
  <div id="toasts" aria-live="polite"></div><div id="tasks"></div>
  <div id="mapbox"><canvas id="map" width="424" height="224" aria-label="Map of the island"></canvas></div>
+ <button id="mv" class="hide"><b>Map</b><span></span><svg class="i"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <nav id="bar"><button id="bBuild" class="main"><svg class="i"><use href="#hammer"/></svg>Build</button><button id="bRoad"><svg class="i"><use href="#road"/></svg>Road</button><button id="bDec"><svg class="i"><use href="#scroll"/></svg>Decrees</button><button id="bAlm"><svg class="i"><use href="#book"/></svg>Almanac</button><button id="bMus"><svg class="i"><use href="#note"/></svg>Music</button><button id="bMenu"><svg class="i"><use href="#menu"/></svg>Menu</button></nav>
 </div>
 <style>
@@ -68,7 +70,7 @@ input[type=range]{width:100%;accent-color:var(--sun);height:32px}
 #title .last{position:sticky;bottom:calc(10px + var(--sb));background:#0b3a42;border-radius:14px;padding:8px;margin:16px -8px 0}#title .last .btn{flex:1}#title .acts .btn{min-height:50px;font-size:17px}#load{height:8px;background:var(--up);border-radius:4px;overflow:hidden;margin-top:18px}#load i{display:block;height:100%;width:4%;background:var(--sun);transition:width .3s}
 @media(max-width:760px){#title{background:linear-gradient(rgba(8,46,54,.12) 0,rgba(8,46,54,.93) 210px)}#title .in{margin:0;padding:calc(96px + var(--st)) 18px calc(24px + var(--sb));width:100%}
  #stats button{padding:0 9px;gap:5px;font-size:14px}#stats .wide{display:none}#stats svg{width:18px;height:18px}#top{flex-wrap:wrap}#top #speed{margin-left:auto}#speed button{width:42px}
- #mapbox{display:none}#toasts{top:calc(112px + var(--st));width:min(300px,calc(100vw - 16px))}#tasks{top:auto;bottom:calc(84px + var(--sb));right:auto;left:8px;width:auto;max-width:calc(100vw - 16px);padding:8px 12px}#tasks .ok{display:none}
+ #mapbox{display:none}#mv{top:calc(112px + var(--st))}#toasts{top:calc(162px + var(--st));width:min(300px,calc(100vw - 16px))}#tasks{top:auto;bottom:calc(84px + var(--sb));right:auto;left:8px;width:auto;max-width:calc(100vw - 16px);padding:8px 12px}#tasks .ok{display:none}
  #bar{right:calc(8px + var(--sr));justify-content:space-between;gap:2px;padding:5px}#bar button{flex:1;width:auto;height:54px}
  #panel{left:0;right:0;width:auto;top:auto;bottom:0;height:min(62vh,560px);border-radius:18px 18px 0 0}#pb{padding-bottom:calc(20px + var(--sb))}#place{gap:8px;padding:10px;width:calc(100vw - 16px);bottom:calc(8px + var(--sb))}.pick{gap:6px}}
 @media(max-width:380px){#stats svg{display:none}}

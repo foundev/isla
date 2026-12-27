@@ -1,9 +1,9 @@
 """Original tunes for Isla Bochinche. Everything here is composed from scratch: chord cycles, montunos and melodies."""
 import mido,random,subprocess,os
 TPB=480;E=TPB//2;SX=TPB//4
-PROG={'bass':(0,32),'gtr':(1,24),'pno':(2,0),'tpt':(3,56),'flt':(4,73),'mut':(5,59),'str':(6,48),'vib':(7,11),'mar':(8,12)}
-PAN={'bass':64,'gtr':38,'pno':84,'tpt':74,'flt':50,'mut':70,'str':64,'vib':92,'mar':40}
-REV={'bass':10,'gtr':45,'pno':40,'tpt':70,'flt':70,'mut':75,'str':80,'vib':70,'mar':50}
+PROG={'bass':(0,32),'gtr':(1,24),'pno':(2,0),'tpt':(3,56),'flt':(4,73),'mut':(5,59),'str':(6,48),'vib':(7,11),'mar':(8,12),'tre':(10,25),'acc':(11,21),'cla':(12,71),'gt2':(13,24),'vln':(14,40)}
+PAN={'bass':64,'gtr':38,'pno':84,'tpt':74,'flt':50,'mut':70,'str':64,'vib':92,'mar':40,'tre':88,'acc':74,'cla':46,'gt2':92,'vln':78}
+REV={'bass':10,'gtr':45,'pno':40,'tpt':70,'flt':70,'mut':75,'str':80,'vib':70,'mar':50,'tre':30,'acc':38,'cla':50,'gt2':42,'vln':62}
 D=dict(clave=75,mar=70,cab=69,bonH=60,bonL=61,conMute=62,conO=63,conL=64,timH=65,timL=66,gS=73,gL=74,bell=56,kick=36,wbH=76,wbL=77,shk=82,cr=49)
 CH={'m':(0,3,7),'M':(0,4,7),'7':(0,4,7,10),'m7':(0,3,7,10),'M7':(0,4,7,11),'6':(0,4,7,9),'m6':(0,3,7,9),'9':(0,4,7,10,14),'dim':(0,3,6,9),'m9':(0,3,7,10,14)}
 class T:
@@ -181,7 +181,178 @@ def bossa():
     RB=[[(0,3),(3,2),(5,3)],[(1,2),(3,3),(6,2)],[(0,1),(1,2),(3,3)],[(2,1),(3,2),(5,3)],[(0,7)]]
     melody(t,'flt',8,f[8:16],C,'M',31,67,86,v=82,rh=RB);melody(t,'vib',16,f[16:24],C,'M',31,69,88,v=88,rh=RB);melody(t,'mut',24,f[24:32],C,'M',44,64,82,v=80,rh=RB);melody(t,'pno',32,f[32:40],C,'M',52,69,91,v=80,rh=RB);melody(t,'flt',40,f[40:48],C,'M',44,69,88,v=84,rh=RB,thirds='vib');melody(t,'flt',48,f[48:N-1],C,'M',31,67,86,v=80,rh=RB)
     t.vol={'gtr':104,'str':56,'flt':92,'vib':84,'mut':82,'pno':88,'bass':104,'dr':84};t.save()
-for f in(son,bolero,cha,guajira,bossa):f()
+# ==== second set: written melodies over older dance forms, small acoustic groups
+def deg(tok,key,mode):
+    a=0
+    while tok[-1] in '#b':a+=1 if tok[-1]=='#' else -1;tok=tok[:-1]
+    d=int(tok)-1;sc=(0,2,4,5,7,9,11) if mode=='M' else (0,2,3,5,7,8,11);return key+sc[d%7]+12*(d//7)+a
+def mel(t,inst,b,txt,key,mode,v=90,L=8,third=None,orn=.25,leg=.9):
+    """bars split by |, tokens degree:eighths, r = rest. third = second player a diatonic third below"""
+    for k,bar in enumerate(txt.split('|')):
+        x=0
+        for tok in bar.split():
+            d,n=tok.split(':');n=int(n)
+            if d!='r':
+                p=deg(d,key,mode);o=(b+k)*L*E+x*E;acc=6 if x in(0,3) else 0
+                if n>=2 and t.R.random()<orn:t.i(inst,p-1 if t.R.random()<.5 else p+2,o-38,34,v-22)
+                pl(t,inst,p,o,n*E*leg,v+acc)
+                if third:
+                    q=d.rstrip('#b');low=deg(str(int(q)-2)+d[len(q):],key,mode) if d==q else p-3
+                    pl(t,third,low,o+9,n*E*leg,v+acc-12)
+            x+=n
+        assert x==L,(bar,x)
+def pl(t,inst,p,o,d,v):
+    if inst=='tre':t.i('tre',p,o,d,v);t.i('tre',p+12,o+11,d,v-20)
+    else:t.i(inst,p,o,d,v)
+def strum(t,inst,ch,o,d,v,lo=50,up=False,n=4):
+    P=vo(ch,lo);P=(P+[P[0]+12])[:n+1]
+    for j,p in enumerate(P[::-1] if up else P):t.i(inst,p,o+j*13,d,v-j*3)
+def treslick(t,b,ch,nx,v=78,lo=60):
+    o=b*8*E;P=vo(ch,lo);P=P+[P[0]+12];q=vo(nx,lo)[0]
+    for x,k in((0,0),(1,2),(2,1),(3,3),(5,2),(6,1),(7,'n')) if b%2==0 else ((1,2),(2,3),(3,1),(4,2),(5,0),(6,2),(7,'n')):pl(t,'tre',q if k=='n' else P[k%len(P)],o+x*E,E*.85,v+(9 if x in(3,7) else 0))
+def closing(t,b,ch,L=8,v=84):
+    strum(t,'gtr',ch,b*L*E,7*E,v,48);strum(t,'gt2',ch,b*L*E+20,7*E,v-10,60,n=3);t.i('bass',28+((ch[0]-28)%12),b*L*E,5*E,96)
+def vecino():
+    t=T('6_vecino_nuevo',102,61);K=62;I,V,S,I7=(Dd,'M'),(A,'7'),(G,'M'),(Dd,'7')
+    a=[I,I,V,V,V,V,I,I];b=[S,S,I,I,V,V,I,I];mo=[I,V];f=[I,I,V,I]+a+a+b+a+mo*8+b+a+[I];N=len(f)
+    Atx="r:2 5:1 5:1 6:1 5:1 3:2|r:1 3:1 4:1 5:1 r:1 3:1 1:2|r:2 2:1 2:1 4:1 3:1 2:2|r:1 2:1 4:1 6:1 r:1 5:1 4:2|r:2 4:1 4:1 6:1 5:1 4:2|r:1 4:1 2:1 4:1 r:1 3:1 2:2|3:3 5:1 r:1 3:1 2:1 1:1|1:6 r:2"
+    Btx="8:3 8:1 r:1 6:1 4:2|r:1 6:1 8:1 9:1 r:1 8:1 6:2|5:3 5:1 r:1 8:1 5:2|r:1 3:1 5:1 6:1 r:1 5:1 3:2|4:3 4:1 r:1 6:1 5:2|r:1 7:1 6:1 5:1 r:1 4:1 2:2|3:1 5:1 3:1 2:1 r:1 3:1 2:1 1:1|1:6 r:2"
+    for q,ch in enumerate(f):
+        nx=f[min(N-1,q+1)]
+        if q==N-1:closing(t,q,ch);t.d('bonH',q*8*E,70);break
+        treslick(t,q,ch,nx,72 if q>3 else 86)
+        for x in(2,6):strum(t,'gtr',ch,q*8*E+x*E,E*.7,60,52,x==6,3)
+        if q>=2:tumbao(t,q,ch,nx,90)
+        perc(t,q,'guajira' if q>=4 else 'none',.82,q in(19,35,51))
+        if q>=4:
+            for x in(0,2,4,6):t.d('gL' if x%4==0 else 'gS',q*8*E+x*E,44)
+    mel(t,'gtr',4,Atx,K,'M',104,third='gt2');mel(t,'gtr',12,Atx,K,'M',104,third='gt2');mel(t,'gtr',20,Btx,K,'M',106,third='gt2');mel(t,'flt',28,Atx,K+12,'M',84)
+    c1="5:1 5:1 r:1 6:1 5:1 r:1 3:2|2:1 4:1 r:1 4:1 2:2 r:2";r1="r:1 8:1 5:1 3:1 5:1 6:1 5:1 3:1|4:1 r:1 2:1 4:1 7:1 6:1 5:1 4:1";r2="8:1 7:1 8:1 5:1 r:1 6:1 5:1 3:1|2:1 4:1 5:1 7:1 r:1 9:1 7:2";r3="3:1 5:1 8:1 10:1 9:1 8:1 6:1 5:1|r:1 7:1 r:1 6:1 5:1 4:1 2:2"
+    for k,(w,x) in enumerate((('g',c1),('t',r1),('g',c1),('t',r2),('g',c1),('f',r3),('g',c1),('t',r1))):
+        if w=='g':mel(t,'gtr',36+2*k,x,K,'M',106,third='gt2')
+        elif w=='t':mel(t,'tre',36+2*k,x,K,'M',98)
+        else:mel(t,'flt',36+2*k,x,K+12,'M',86)
+    mel(t,'gtr',52,Btx,K,'M',106,third='gt2');mel(t,'gtr',60,Atx,K,'M',106,third='gt2');mel(t,'flt',60,Atx,K+12,'M',66)
+    t.vol={'gtr':116,'gt2':104,'tre':80,'flt':88,'bass':112,'dr':84};t.save()
+def fidelia():
+    t=T('7_el_acordeon_de_fidelia',148,71);K=67;I,V,S=(G,'M'),(Dd,'7'),(C,'M')
+    a=[I,V,V,I];b=[S,I,V,I];f=a+a*4+b*4+a*4+[I,I,V,V]*4+b*4+a*4+[I];N=len(f)
+    A1="5:1 3:1 5:1 8:1 7:1 5:1 6:1 5:1|4:1 2:1 4:1 7:1 6:1 5:1 4:1 2:1|2:1 4:1 5:1 7:1 9:1 7:1 5:1 4:1|3:1 5:1 3:1 2:1 1:2 r:2"
+    A2="8:1 5:1 3:1 5:1 8:1 9:1 8:1 5:1|7:1 5:1 4:1 5:1 7:1 9:1 7:1 5:1|r:1 4:1 5:1 7:1 r:1 6:1 5:1 4:1|3:1 r:1 5:1 r:1 8:2 r:2"
+    B1="6:1 8:1 6:1 4:1 6:2 8:2|5:1 8:1 5:1 3:1 5:2 8:2|4:1 5:1 7:1 9:1 8:1 7:1 5:1 4:1|3:1 5:1 8:1 5:1 8:2 r:2"
+    B2="r:1 4:1 6:1 8:1 11:2 8:2|r:1 3:1 5:1 8:1 10:2 8:2|9:1 9:1 7:1 5:1 7:1 6:1 5:1 4:1|5:1 3:1 2:1 3:1 1:2 r:2"
+    J="8:1 r:1 8:1 5:1 r:1 6:1 5:2|r:1 3:1 5:1 r:1 8:2 5:2|7:1 r:1 7:1 5:1 r:1 6:1 5:2|r:1 4:1 5:1 r:1 9:2 7:2"
+    for q,ch in enumerate(f):
+        o=q*8*E;r=28+((ch[0]-28)%12);g=r+7 if r<40 else r-5
+        if q==N-1:closing(t,q,ch);strum(t,'acc',ch,o,2*E,80,60);t.d('conL',o,100);break
+        for x,p in((0,r),(2,g),(4,r),(6,g)) if q%2==0 else ((0,r),(3,r+4 if ch[1]=='M' else r+4),(4,g),(6,g)):t.i('bass',p,o+x*E,E*1.3,92)
+        for x in(2,6):strum(t,'gtr',ch,o+x*E,E*.5,66,52,False,3)
+        for x in(1,3,5,7):strum(t,'gtr',ch,o+x*E,E*.35,44,57,True,2)
+        # guira and tambora
+        for x in range(8):t.d('gS' if x%2 else 'gL',o+x*E,58 if x%4==0 else 46)
+        for x in(3,7):t.d('cab',o+x*E+SX,44)
+        for x,h,v in((0,'conL',88),(1,'timL',34),(2,'conMute',64),(3,'conMute',58),(4,'conL',60),(5,'timL',34),(6,'conO',84),(7,'conO',80)):t.d(h,o+x*E,v*.9)
+        if q%8==7:
+            for x in(5,5.5,6,6.5,7,7.5):t.d('conO',o+x*E,70+x*3)
+    q=0
+    for x in(A1,A1,A2,A1,A2):mel(t,'acc',q,x,K,'M',92,third='acc' if x is A2 else None,orn=.1);q+=4
+    for x in(B1,B2,B1,B2):mel(t,'acc',q,x,K,'M',92,third='acc',orn=.1);q+=4
+    for x in(A1,A2,A1,A2):mel(t,'cla',q,x,K,'M',88,orn=.1);mel(t,'acc',q,"r:8|r:8|r:8|r:4 8:1 7:1 5:2",K,'M',84);q+=4
+    for k in range(4):mel(t,'acc' if k%2==0 else 'cla',q,J,K,'M',92,third='acc' if k%2==0 else None,orn=.1);q+=4
+    for x in(B1,B2,B1,B2):mel(t,'acc',q,x,K,'M',92,third='cla',orn=.1);q+=4
+    for x in(A1,A2,A2,A1):mel(t,'acc',q,x,K,'M',94,third='acc' if x is A2 else None,orn=.1);q+=4
+    t.vol={'acc':92,'cla':92,'gtr':86,'bass':112,'dr':90};t.save()
+def danzon():
+    t=T('8_danzon_de_la_audiencia',112,81);K=65;I,V,S,VI,III=(F,'M'),(C,'7'),(Bb,'M'),(Dd,'m'),(A,'7')
+    p=[I,V,V,I];a=[I,I,V,V,V,V,I,I];c=[VI,VI,III,III,III,III,VI,VI];f=p+p+a+a+p+c+c+p+a+a+[I];N=len(f)
+    P1="5:2 8:1 7:2 8:1 9:2|7:2 5:2 4:2 2:2|4:2 7:1 6:2 5:1 4:2|3:2 5:2 8:2 r:2"
+    A1="3:2 4:1 5:2 6:1 5:2|8:3 7:1 6:2 5:2|4:2 5:1 6:2 5:1 4:2|2:4 r:4|2:2 3:1 4:2 5:1 4:2|7:3 6:1 5:2 4:2|3:2 4:1 5:2 4:1 3:2|1:4 r:4"
+    C1="6:3 7:1 8:4|10:3 9:1 8:2 7:2|7:2 8:1 9:2 8:1 7:2|5#:4 r:4|5#:3 7:1 9:4|11:2 10:2 9:2 7:2|8:2 9:1 8:2 7:1 6:2|6:6 r:2"
+    for q,ch in enumerate(f):
+        o=q*8*E;r=28+((ch[0]-28)%12);g=r+7 if r<40 else r-5;Q=vo(ch,55)
+        if q==N-1:closing(t,q,ch);strum(t,'pno',ch,o,6*E,78,53);t.d('timL',o,84);break
+        cin=q%2==0
+        for x,d in((0,3),(3,1),(4,2),(6,2)) if cin else ((0,2),(4,2),(6,2)):t.i('bass',r if x in(0,4) else g,o+x*E,d*E*.85,88)
+        for x in(2,3,6) if cin else(2,6):
+            for z in Q[:3]:t.i('pno',z,o+x*E,E*.8,60)
+        for x in(0,2,3,5,6) if cin else(0,2,4,6):t.d('timH' if x else 'timL',o+x*E,66 if x in(0,3) else 50)
+        for x in(0,2,3,4,6,7):t.d('gL' if x in(0,4) else 'gS',o+x*E,52)
+        if 24<=q<44:
+            for z in Q[:3]:t.i('str',z,o,7.6*E,38)
+    q=0
+    mel(t,'flt',0,P1,K+12,'M',84);mel(t,'flt',4,P1,K+12,'M',86,third='cla');mel(t,'cla',8,A1,K,'M',92,third='gt2');mel(t,'flt',16,A1,K+12,'M',86,third='cla');mel(t,'flt',24,P1,K+12,'M',84)
+    mel(t,'vln',28,C1,K,'M',82,orn=.1,leg=.97);mel(t,'vln',36,C1,K,'M',84,orn=.1,leg=.97);mel(t,'pno',36,"r:4 8:1 10:1 13:2|r:8|r:4 9:1 7:1 5#:2|r:2 7:1 9:1 11:4|r:8|r:4 11:1 9:1 7:2|r:8|r:2 6:1 8:1 10:1 13:3",K+12,'M',66,orn=0)
+    mel(t,'flt',44,P1,K+12,'M',86,third='cla');mel(t,'cla',48,A1,K,'M',92,third='gt2');mel(t,'flt',56,A1,K+12,'M',88,third='cla');mel(t,'vln',56,A1,K,'M',62,orn=0)
+    t.vol={'flt':90,'cla':94,'gt2':80,'vln':84,'pno':84,'str':58,'bass':108,'dr':80};t.save()
+def habanera():
+    t=T('9_carta_sin_sello',70,91);K=69;i,V,I=(A,'m'),(Ee,'7'),(A,'M')
+    m=[i,i,V,V,V,V,i,i];M_=[I,I,V,V,V,V,I,I];f=[i,V,i,i]+m+m+M_+M_+m[:8]+[i];N=len(f)
+    X="5:3 4:1 3:2 2:2|1:4 r:1 1:1 2:1 3:1|4:3 3:1 2:2 0:2|2:6 r:2|2:3 3:1 4:2 5:2|6:3 5:1 4:2 2:2|3:3 2:1 1:2 0:2|1:6 r:2"
+    Y="3:3 4:1 5:2 8:2|7:2 6:2 5:4|4:3 5:1 6:2 5:2|4:6 r:2|2:3 3:1 4:2 7:2|6:2 5:2 4:4|5:3 4:1 3:2 2:2|1:6 r:2"
+    for q,ch in enumerate(f):
+        o=q*8*E;r=28+((ch[0]-28)%12);Q=vo(ch,52)
+        if q==N-1:
+            for j,z in enumerate((45,52,57,60,64,69,76)):t.i('gtr',z,o+j*85,9*E,76-j*2)
+            t.i('bass',33,o,8*E,80);break
+        # habanera bass, with the guitar answering on top
+        for x,p,d in((0,r,3),(3,r+7 if r<40 else r-5,1),(4,r+12 if r<36 else r,2),(6,r+7 if r<40 else r-5,2)):t.i('bass',p,o+x*E,d*E*.9,80)
+        for x,k in((0,0),(1,1),(2,2),(3,1),(4,0),(5,2),(6,1),(7,2)):t.i('gt2',Q[k%len(Q)]+(12 if k==0 and x==4 else 0),o+x*E,E*1.7,60+(6 if x in(0,3) else 0))
+        if q>=12:
+            for x,v in((0,40),(2,26),(3,34),(4,40),(6,30),(7,24)):t.d('mar',o+x*E,v)
+            for x,h,v in((0,'bonL',34),(3,'bonH',38),(4,'bonH',32),(6,'bonH',34)):t.d(h,o+x*E,v)
+    mel(t,'gtr',4,X,K,'hm',102,orn=.35);mel(t,'gtr',12,X,K,'hm',102,third='gt2',orn=.35);mel(t,'flt',20,Y,K,'M',84);mel(t,'gtr',28,Y,K,'M',104,third='gt2');mel(t,'flt',28,"r:8|r:4 8:1 9:1 10:2|r:8|r:2 9:2 8:2 7:2|r:8|r:4 11:2 9:2|r:8|r:2 5:2 8:4",K,'M',70)
+    mel(t,'gtr',36,X,K,'hm',100,orn=.35);t.vol={'gtr':118,'gt2':88,'flt':84,'bass':104,'dr':78};t.save()
+def herradura():
+    t=T('10_camino_de_herradura',116,101);K=64;L=6;I,S,V=(Ee,'M'),(A,'M'),(B,'7');a=[I,S,V,V];f=a+a*4+a*4+a*4+a*4+a*4+a*2+[I];N=len(f)
+    A1="5:1 5:1 5:1 6:1 5:1 3:1|4:2 6:2 4:2|5:3 4:1 3:1 2:1|2:4 r:2|3:1 3:1 3:1 5:1 3:1 1:1|4:2 6:2 8:2|7:3 6:1 5:1 4:1|5:4 r:2"
+    B1="8:3 7:1 6:1 5:1|6:2 4:2 6:2|5:1 6:1 5:1 4:1 3:1 2:1|2:4 r:2|3:1 4:1 5:1 8:2 5:1|6:2 8:2 6:2|7:1 6:1 5:1 4:1 2:1 4:1|5:4 r:2"
+    D1="8:1 5:1 3:1 5:1 3:1 1:1|4:1 6:1 8:1 11:1 8:1 6:1|9:1 7:1 5:1 7:1 5:1 4:1|2:1 4:1 5:1 7:1 5:1 4:1|3:1 5:1 8:1 10:1 8:1 5:1|6:2 8:2 6:2|7:1 9:1 7:1 5:1 4:1 2:1|5:4 r:2"
+    for q,ch in enumerate(f):
+        o=q*L*E;r=28+((ch[0]-28)%12);Q=vo(ch,56);Q=Q+[Q[0]+12]
+        if q==N-1:closing(t,q,ch,L);break
+        if q%2==0:
+            for x in(0,3):t.i('bass',r,o+x*E,2.6*E,88)
+        else:
+            for x,p in((0,r),(2,r+7 if r<40 else r-5),(4,r)):t.i('bass',p,o+x*E,1.8*E,86)
+        for x in range(6):pl(t,'tre',Q[(0,2,1,3,2,1)[x]%len(Q)],o+x*E,E,66+(10 if x in((0,3) if q%2==0 else (0,2,4)) else 0))
+        for x in(0,3) if q%2==0 else(2,4):strum(t,'gtr',ch,o+x*E,E*1.1,58,50,False,3)
+        if q>=4:
+            for x in range(6):t.d('mar',o+x*E,52 if x in(0,3) else 34)
+            for x in(0,2,3) if q%2==0 else(0,2,4):t.d('clave',o+x*E,46)
+            for x,h in((0,'bonL'),(2,'bonH'),(3,'bonH'),(5,'bonH')):t.d(h,o+x*E,46)
+            for x in(0,3):t.d('gL',o+x*E,34)
+    mel(t,'gtr',4,A1,K,'M',104,L,'gt2');mel(t,'gtr',12,A1,K,'M',104,L,'gt2');mel(t,'flt',20,B1,K+12,'M',82,L);mel(t,'flt',28,B1,K+12,'M',84,L);mel(t,'tre',36,D1,K,'M',100,L);mel(t,'tre',44,D1,K,'M',100,L);mel(t,'gtr',52,B1,K,'M',106,L,'gt2');mel(t,'gtr',60,B1,K,'M',106,L,'gt2');mel(t,'flt',68,A1,K+12,'M',84,L);mel(t,'gtr',76,A1,K,'M',104,L,'gt2');mel(t,'gtr',84,A1,K,'M',106,L,'gt2');mel(t,'flt',84,A1,K+12,'M',68,L)
+    t.vol={'gtr':116,'gt2':102,'tre':84,'flt':88,'bass':110,'dr':80};t.save()
+def gallinas():
+    t=T('11_dos_gallinas_y_un_ministro',116,111);K=60;I,S,V=(C,'M'),(F,'M'),(G,'7');a=[I,S,V,I];f=a+a*4+a*2+a*2+a*4+a*2+a*2+[I];N=len(f)
+    R1="r:1 5:1 r:1 3:1 5:1 r:1 6:1 5:1|r:1 6:1 r:1 4:1 6:1 r:1 8:1 6:1|r:1 7:1 r:1 5:1 7:1 r:1 6:1 4:1|3:1 r:1 5:1 r:1 1:2 r:2"
+    R2="r:1 8:1 5:1 8:1 r:1 10:1 8:1 5:1|r:1 8:1 6:1 8:1 r:1 11:1 8:1 6:1|r:1 9:1 7:1 5:1 r:1 7:1 6:1 5:1|8:1 r:1 5:1 r:1 8:2 r:2"
+    H="8:2 r:1 8:1 9:1 8:1 6:2|r:1 4:1 6:1 8:1 r:1 6:1 4:2|5:2 r:1 5:1 7:1 9:1 7:2|8:1 r:1 5:1 r:1 8:2 r:2"
+    G2="5:1 5:1 r:1 5:1 6:1 5:1 3:2|4:1 4:1 r:1 6:1 8:2 6:2|7:1 r:1 7:1 6:1 r:1 5:1 4:2|3:1 2:1 r:1 1:1 r:4"
+    for q,ch in enumerate(f):
+        o=q*8*E;nx=f[min(N-1,q+1)]
+        if q==N-1:closing(t,q,ch);pl(t,'tre',72,o,2*E,96);t.d('bonL',o,96);break
+        if q>=4:tumbao(t,q,ch,nx,96)
+        if q>=4:
+            for x in range(8):t.d('mar',o+x*E,60 if x%2==0 else 44);t.d('gS',o+x*E,40 if x%2==0 else 28)
+            for x,h,v in((0,'bonL',60),(1,'bonH',50),(2.5,'bonH',46),(3,'bonH',72),(4,'bonL',40),(5,'bonH',58),(6,'bonL',74),(7,'bonH',62)):t.d(h,o+x*E,v)
+        if q>=20:
+            for x in(1,3,6) if q%2 else(2,4,7):strum(t,'gtr',ch,o+x*E,E*.6,60,52,q%2==0,3)
+        if q%8==3 and q>=4:
+            for j in range(6):t.d('bonH',o+5*E+j*SX,56+j*7)
+    for q,x in zip(range(0,20,4),(R1,R1,R2,R1,R2)):mel(t,'tre',q,x,K+12 if 0 else K,'M',100,orn=.1)
+    for q in(20,24):mel(t,'tre',q,R1,K,'M',74,orn=0);mel(t,'gtr',q,G2,K,'M',108,third='gt2')
+    for q in(28,32):mel(t,'tre',q,R1,K,'M',74,orn=0);mel(t,'flt',q,H,K+12,'M',88)
+    for q,x in zip(range(36,52,4),(R2,R1,R2,R2)):mel(t,'tre',q,x,K,'M',104,orn=.15)
+    for q in(52,56):mel(t,'tre',q,R1,K,'M',74,orn=0);mel(t,'gtr',q,G2,K,'M',108,third='gt2')
+    for q in(60,64):mel(t,'tre',q,R2,K,'M',80,orn=0);mel(t,'flt',q,H,K+12,'M',90);mel(t,'gtr',q,H,K,'M',98,third='gt2')
+    t.vol={'gtr':112,'gt2':100,'tre':96,'flt':88,'bass':114,'dr':92};t.save()
+import sys
+ALL=[son,bolero,cha,guajira,bossa,vecino,fidelia,danzon,habanera,herradura,gallinas]
+PICK=sys.argv[1:] # names to redo, or none for all
+for f in ALL:
+    if not PICK or f.__name__ in PICK:f()
+WARM='bass=g=1.5:f=140,treble=g=-2.5:f=7500,'
 for m in sorted(x for x in os.listdir('.') if x.endswith('.mid')):
     n=m[:-4];subprocess.run(['fluidsynth','-ni','-g','0.55','-r','44100','-o','synth.reverb.room-size=0.55','-o','synth.reverb.level=0.5','-F',n+'.wav','/usr/share/sounds/sf2/FluidR3_GM.sf2',m],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',n+'.wav','-af','highpass=f=35,acompressor=threshold=-18dB:ratio=2.2:attack=15:release=160,loudnorm=I=-16:TP=-1.5:LRA=9,silenceremove=stop_periods=-1:stop_duration=2:stop_threshold=-55dB','-ar','44100','-b:a','112k',n+'.mp3'])
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',n+'.wav','-af','highpass=f=35,'+(WARM if int(n.split('_')[0])>5 else '')+'acompressor=threshold=-18dB:ratio=2.2:attack=15:release=160,loudnorm=I=-16:TP=-1.5:LRA=9,silenceremove=stop_periods=-1:stop_duration=2:stop_threshold=-55dB','-ar','44100','-b:a','112k',n+'.mp3'])

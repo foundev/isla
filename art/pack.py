@@ -26,7 +26,7 @@ for p in P:
     if p!='hauler':
         im=Image.open('out/f_%s.png'%p).convert('RGBA');items.append(('f_'+p,im,74,176))
 items.sort(key=lambda t:-t[1].height)
-W=2048;x=y=h=0;pos={};pl=[]
+W=2560;x=y=h=0;pos={};pl=[]
 for n,im,ax,ay in items:
     if x+im.width+2>W:x=0;y+=h+2;h=0
     pos[n]=[x,y,im.width,im.height,ax,ay];pl.append((im,x,y));x+=im.width+2;h=max(h,im.height)
